@@ -1,4 +1,4 @@
-# Lumi Tartus
+# Sahatamine Tartus
 
 Lumelükkamise mäng brauseris. Pimedal talveõhtul Tartu Raekoja platsil ja Rüütli tänaval sajab lund. Mängija juhib sahaga masinat ja lükkab tänava puhtaks.
 
