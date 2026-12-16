@@ -102,6 +102,8 @@ ol.rows li.me{background:rgba(255,107,26,.14);border-radius:8px}
 #toast{position:absolute;top:38%;left:50%;transform:translate(-50%,-50%);font:800 clamp(34px,6vw,64px)/1 "Sofia Sans Condensed",sans-serif;text-shadow:0 4px 24px rgba(0,0,0,.7);opacity:0;transition:opacity .4s;text-align:center}
 #hudbtn{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;pointer-events:auto}
 #hudbtn button{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;padding:0 12px;font-weight:700}
+#root{position:fixed;inset:0;overflow:hidden}
+body.rot #root{inset:auto;top:0;left:0;transform-origin:0 0}
 /* touch */
 html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
 canvas#c{touch-action:none}
@@ -122,10 +124,18 @@ body.touch.playing #touch{display:block}
 #rot svg{width:96px;height:96px;margin-bottom:14px;animation:rot 2.2s ease-in-out infinite}
 @keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
 #rot h2{margin:0 0 6px;font-size:28px}#rot p{margin:0;color:var(--mut)}
-@media (orientation:portrait){body.touch.playing #rot{display:grid}}
+body.touch.playing.portrait:not(.rot):not(.rotok) #rot{display:grid}
+#rot .row{justify-content:center;margin-top:16px}
+.rotb{display:none}
+body.touch.portrait .rotb,body.rot .rotb{display:inline-flex;align-items:center;gap:8px}
+#menuRot{margin:0 0 14px 8px;background:#2a1d12;border:1px solid var(--acc);border-radius:12px;min-height:46px;padding:0 16px;font-weight:700}
+@media (orientation:portrait){#tbtn{grid-template-columns:repeat(3,56px);grid-template-rows:repeat(3,50px);gap:6px}#joyBase{left:calc(env(safe-area-inset-left) + 85px);top:calc(100% - 95px - env(safe-area-inset-bottom))}}
+body.touch.portrait:not(.rot) #top{top:calc(170px + env(safe-area-inset-top));width:min(360px,92vw)}
+body.rot #tbtn{grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,56px);gap:8px}
 .fsb{display:none}
 body.touch .fsb{display:inline-flex;align-items:center;gap:8px}
 #menuFs{margin:0 0 14px;background:#16223a;border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 16px;font-weight:700}
+#fsHint[hidden]{display:none!important}
 #fsHint{color:var(--mut);font-size:13px;margin:-6px 0 14px}
 body.touch #help,body.touch .keys{display:none}
 .tkeys{color:#c4cfdf;font-size:15px;margin:16px 0 0}
@@ -180,6 +190,7 @@ input#name{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
+<div id="root">
 <div id="loading"><div><h1>Lumi Tartus</h1><p id="ldmsg">Laen talveõhtut Tartus…</p></div></div>
 
 <div id="menu" class="hide">
@@ -188,7 +199,7 @@ input#name{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border
    <p class="kicker">Raekoja plats ja Rüütli tänav · 16. detsember, kell 18.40</p>
    <h1>Lumi <span>Tartus</span></h1>
    <p class="lead">Õhtu on pime ja lund sajab aina juurde. Vali sahk, keera ja tõsta saha tera nagu päris lumetõrjes, lükka lumi suurtesse hunnikutesse ja tee oma tänavalõik puhtaks enne, kui uus lumi selle jälle katab. Teel leiad helendavaid <b>tarkusehelbeid</b>: igaüks räägib midagi Tartu või lume kohta ja küsib küsimuse. Iga õige vastus võtab ajast 5 sekundit maha.</p>
-   <button type="button" class="fsb" id="menuFs">⛶ Täisekraan ja külili</button>
+   <button type="button" class="fsb" id="menuFs">⛶ Täisekraan ja külili</button><button type="button" class="rotb" id="menuRot">↻ Pööra pilt laiuti</button>
    <p class="fsb" id="fsHint" hidden></p>
    <div class="ages" id="ages" role="group" aria-label="Vanuserühm"><span>Vanuserühm</span><button type="button" aria-pressed="true"><b>8–10</b> aastat<small>lihtsad küsimused</small></button><button type="button" aria-pressed="false"><b>11–14</b> aastat<small>keskmised</small></button><button type="button" aria-pressed="false"><b>15+</b> kuni täiskasvanu<small>rasked, 4 vastust</small></button></div>
    <div class="modes">
@@ -237,7 +248,7 @@ input#name{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border
  </div>
  <div id="help"><kbd>Q</kbd><kbd>E</kbd> saha nurk · <kbd>R</kbd><kbd>F</kbd> tõsta/langeta · <kbd>C</kbd> kaamera · Nurga all sahk heidab lume külje peale</div>
  <div id="toast"></div>
- <div id="hudbtn"><button type="button" id="bCam" aria-label="Kaamera">Kaamera</button><button type="button" id="bMute" aria-label="Heli">Heli</button><button type="button" id="bPause" aria-label="Paus">II</button><button type="button" class="fsb" id="bFs" aria-label="Täisekraan">⛶</button></div>
+ <div id="hudbtn"><button type="button" id="bCam" aria-label="Kaamera">Kaamera</button><button type="button" id="bMute" aria-label="Heli">Heli</button><button type="button" id="bPause" aria-label="Paus">II</button><button type="button" class="fsb" id="bFs" aria-label="Täisekraan">⛶</button><button type="button" class="rotb" id="bRot" aria-label="Pööra pilt">↻</button></div>
 </div>
 
 <div id="touch" aria-hidden="true">
@@ -248,7 +259,7 @@ input#name{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border
   <button data-k="brake" class="br" style="grid-column:1/4"><span><b>■</b>pidur</span></button>
  </div>
 </div>
-<div id="rot" role="alert"><div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5" fill="none" stroke="#bfe3ff" stroke-width="4"/><circle cx="32" cy="51" r="2.5" fill="#bfe3ff"/></svg><h2>Keera telefon külili</h2><p>Mängi telefoni laiuti hoides.</p></div></div>
+<div id="rot" role="dialog" aria-label="Keera telefon külili"><div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5" fill="none" stroke="#bfe3ff" stroke-width="4"/><circle cx="32" cy="51" r="2.5" fill="#bfe3ff"/></svg><h2>Keera telefon külili</h2><p>Kui telefon pilti ise ei pööra (näiteks on pööramislukk sees), vajuta „Pööra pilt laiuti” ja hoia telefoni külili, ülemine ots vasakul.</p><div class="row"><button class="btn pri" type="button" id="rotOn">↻ Pööra pilt laiuti</button><button class="btn" type="button" id="rotNo">Mängin püsti</button></div></div></div>
 
 <div id="quiz" class="dlg hide" role="dialog" aria-modal="true" aria-labelledby="qT"><div class="card quiz"><p class="qk"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#bfe3ff" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2 2M12 2l2 2M12 22l-2-2M12 22l2-2"/></g></svg><span id="qK"></span></p><h2 id="qT"></h2><p class="fact" id="qF"></p><h3 id="qQ"></h3><div id="qA" class="answers"></div><p id="qR" class="qr" aria-live="polite"></p><div class="row"><button class="btn pri hide" id="qNext" type="button">Sõidan edasi</button></div></div></div>
 <div id="book" class="dlg hide" role="dialog" aria-modal="true" aria-labelledby="bT"><div class="card"><h2 id="bT">Tarkuseraamat</h2><p>Siia kogunevad kõik tarkusehelbed, mille oled mängus leidnud.</p><ul id="bookList"></ul><div class="row"><button class="btn pri" id="bookClose" type="button">Sulge</button></div></div></div>
@@ -263,6 +274,7 @@ input#name{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border
  <div class="board" id="fboard"><h3 id="fbH">Edetabel</h3><div class="tabs small" role="group" aria-label="Allikas"><button type="button" data-s="shared" aria-pressed="false">Kõik mängijad</button><button type="button" data-s="local" aria-pressed="true">Selles brauseris</button></div><ol class="rows"></ol><p class="note"></p></div>
 </div></div>
 
+</div>
 <script type="module">
 import * as THREE from 'three';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
@@ -286,7 +298,7 @@ renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
 renderer.domElement.id='c';renderer.domElement.tabIndex=0;
-document.body.prepend(renderer.domElement);
+document.getElementById('root').prepend(renderer.domElement);
 const scene=new THREE.Scene();
 const FOG=new THREE.Color('#1a2133');
 scene.fog=new THREE.FogExp2(FOG,0.021);
@@ -296,7 +308,12 @@ const composer=new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene,camera));
 const bloom=new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),0.55,0.5,0.86);
 composer.addPass(bloom);composer.addPass(new OutputPass());
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);composer.setSize(innerWidth,innerHeight);flakeMat.uniforms.uScale.value=innerHeight*renderer.getPixelRatio()/900});
+let ROT=false;const VW=()=>ROT?innerHeight:innerWidth,VH=()=>ROT?innerWidth:innerHeight;
+function layoutRoot(){const port=innerHeight>innerWidth;document.body.classList.toggle('portrait',port);if(ROT&&!port){ROT=false;document.body.classList.remove('rot')}
+ const r=document.getElementById('root');if(ROT){r.style.width=innerHeight+'px';r.style.height=innerWidth+'px';r.style.transform=`translateX(${innerWidth}px) rotate(90deg)`}else{r.style.width=r.style.height=r.style.transform=''}}
+function onResize(){layoutRoot();camera.aspect=VW()/VH();camera.updateProjectionMatrix();renderer.setSize(VW(),VH());composer.setSize(VW(),VH());if(typeof flakeMat!=='undefined')flakeMat.uniforms.uScale.value=VH()*renderer.getPixelRatio()/900}
+function setRot(on){ROT=!!on&&innerHeight>innerWidth;document.body.classList.toggle('rot',ROT);try{localStorage.setItem('lumiTartus.rot',ROT?'1':'0')}catch(e){}onResize()}
+addEventListener('resize',onResize);layoutRoot();
 const ANISO=renderer.capabilities.getMaxAnisotropy();
 
 /* sky dome */
@@ -1087,10 +1104,12 @@ if(TOUCH)document.body.classList.add('touch');
 const JOY={x:0,y:0,id:null,cx:0,cy:0};
 {const z=$('#joyZone'),base=$('#joyBase'),knob=$('#joyKnob'),R=56;
  const set=(dx,dy)=>{const l=Math.hypot(dx,dy),m=l>R?R/l:1;dx*=m;dy*=m;knob.style.transform=`translate(${dx}px,${dy}px)`;JOY.x=dx/R;JOY.y=-dy/R};
- z.addEventListener('pointerdown',e=>{if(JOY.id!==null)return;e.preventDefault();JOY.id=e.pointerId;try{z.setPointerCapture(e.pointerId)}catch(_){}const r=z.getBoundingClientRect();
-  JOY.cx=Math.min(Math.max(e.clientX,r.left+75),r.right-75);JOY.cy=Math.min(Math.max(e.clientY,r.top+75),r.bottom-75);
-  base.style.left=(JOY.cx-r.left)+'px';base.style.top=(JOY.cy-r.top)+'px';z.classList.add('act');set(e.clientX-JOY.cx,e.clientY-JOY.cy);audioInit();if(AC&&AC.state==='suspended')AC.resume()});
- z.addEventListener('pointermove',e=>{if(e.pointerId!==JOY.id)return;e.preventDefault();set(e.clientX-JOY.cx,e.clientY-JOY.cy)});
+ const C=e=>ROT?{x:e.clientY,y:innerWidth-e.clientX}:{x:e.clientX,y:e.clientY};
+ z.addEventListener('pointerdown',e=>{if(JOY.id!==null)return;e.preventDefault();JOY.id=e.pointerId;try{z.setPointerCapture(e.pointerId)}catch(_){}
+  const r={left:z.offsetLeft,top:z.offsetTop,right:z.offsetLeft+z.offsetWidth,bottom:z.offsetTop+z.offsetHeight},p=C(e);
+  JOY.cx=Math.min(Math.max(p.x,r.left+75),r.right-75);JOY.cy=Math.min(Math.max(p.y,r.top+75),r.bottom-75);
+  base.style.left=(JOY.cx-r.left)+'px';base.style.top=(JOY.cy-r.top)+'px';z.classList.add('act');set(p.x-JOY.cx,p.y-JOY.cy);audioInit();if(AC&&AC.state==='suspended')AC.resume()});
+ z.addEventListener('pointermove',e=>{if(e.pointerId!==JOY.id)return;e.preventDefault();const p=C(e);set(p.x-JOY.cx,p.y-JOY.cy)});
  const end=e=>{if(e.pointerId!==JOY.id)return;JOY.id=null;JOY.x=JOY.y=0;knob.style.transform='';z.classList.remove('act');base.style.left='';base.style.top=''};
  z.addEventListener('pointerup',end);z.addEventListener('pointercancel',end);}
 document.querySelectorAll('#tbtn button').forEach(b=>{const k=b.dataset.k;
@@ -1105,7 +1124,9 @@ async function goFull(){const d=document.documentElement,rf=d.requestFullscreen|
  return ok}
 $('#menuFs').onclick=goFull;$('#bFs').onclick=goFull;
 addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),250));
-matchMedia('(orientation:portrait)').addEventListener?.('change',e=>{if(e.matches&&TOUCH&&state==='play')pause(true)});
+$('#menuRot').onclick=$('#bRot').onclick=()=>setRot(!ROT);
+$('#rotOn').onclick=()=>setRot(true);$('#rotNo').onclick=()=>document.body.classList.add('rotok');
+if(TOUCH&&localStorage.getItem('lumiTartus.rot')==='1')setRot(true);
 
 /* camera */
 let camMode=0;const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let shake=0;
@@ -1120,7 +1141,7 @@ function updCamera(dt,snap){const S=P.S,fx=Math.sin(P.yaw),fz=Math.cos(P.yaw);le
  const a=snap?1:1-Math.exp(-dt*(camMode===2?30:5));camPos.lerp(tp,a);camLook.lerp(tl,snap?1:1-Math.exp(-dt*8));
  camera.position.copy(camPos);if(shake>0){shake-=dt;camera.position.x+=(Math.random()-.5)*shake*.4;camera.position.y+=(Math.random()-.5)*shake*.4}
  camera.lookAt(camLook);
- const inC=camMode===2;for(const m of P.T.userData.drv)m.visible=!inC;const fov=inC?72:60;if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}}
+ const inC=camMode===2;for(const m of P.T.userData.drv)m.visible=!inC;const fov=(inC?72:60)+(camera.aspect<1?16:0);if(camera.fov!==fov){camera.fov=fov;camera.updateProjectionMatrix()}}
 
 /* audio */
 let AC=null,eng,engF,engG,scrG,windG,muted=false;
