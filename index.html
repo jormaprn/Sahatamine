@@ -75,6 +75,12 @@ ol.rows li.me{background:rgba(255,107,26,.14);border-radius:8px}
 #hud{position:fixed;inset:0;pointer-events:none;z-index:10}
 #top{position:absolute;top:14px;left:50%;transform:translateX(-50%);text-align:center;width:min(440px,92vw)}
 #time{font:800 46px/1 "Sofia Sans Condensed",sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.6);letter-spacing:.5px}
+#best{font:700 14px/1.2 "Sofia Sans",sans-serif;color:#ffd9a8;text-shadow:0 1px 6px #000;margin-top:2px}
+#delta{font:800 22px/1 "Sofia Sans Condensed",sans-serif;height:0;overflow:visible;opacity:0;transition:opacity .3s;text-shadow:0 2px 10px #000}
+#delta.show{opacity:1}#delta.up{color:#ff8a8a}#delta.dn{color:#5fe39b}
+#fMedal{display:flex;align-items:center;gap:12px;margin:6px 0 4px;font-weight:700;font-size:18px}
+#fMedal i{display:inline-grid;place-items:center;width:52px;height:52px;border-radius:50%;font:800 15px/1 "Sofia Sans Condensed",sans-serif;color:#1a1206;box-shadow:inset 0 -4px 0 rgba(0,0,0,.25),0 4px 14px rgba(0,0,0,.4)}
+.medals{color:#ffd9a8!important}
 #task{font-size:14px;color:#dbe6f5;text-shadow:0 1px 6px #000;margin-top:2px}
 .pbar{height:10px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin-top:8px;position:relative}
 .pbar i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#7fd0ff,#e9f6ff);border-radius:99px;width:0}
@@ -129,6 +135,7 @@ body.touch #hudbtn button{min-height:40px;min-width:40px;padding:0 10px;font-siz
 body.touch #top{top:6px;width:min(340px,44vw)}
 body.touch #time{font-size:32px}
 body.touch #task{font-size:12px}
+body.touch #best{font-size:12px}body.touch #delta{font-size:18px}
 body.touch #pct,body.touch #learn{font-size:12px}
 body.touch #map{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));padding:5px}
 body.touch #map canvas{width:64px}
@@ -188,13 +195,13 @@ input#name{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border
     <button class="mode" id="pickSmall" type="button">
      <svg viewBox="0 0 200 84" aria-hidden="true"><rect x="0" y="74" width="200" height="10" fill="#dfe9f7"/><rect x="104" y="40" width="70" height="22" rx="4" fill="#c4161c"/><rect x="152" y="26" width="24" height="20" rx="3" fill="#c4161c"/><rect x="112" y="14" width="34" height="30" rx="3" fill="#20304a" stroke="#222" stroke-width="3"/><rect x="125" y="7" width="8" height="7" rx="2" fill="#ff8a2a"/><path d="M168 28 L150 24 L96 40 L92 54" stroke="#c4161c" stroke-width="7" fill="none" stroke-linejoin="round"/><circle cx="118" cy="66" r="9" fill="#111"/><circle cx="160" cy="66" r="9" fill="#111"/><circle cx="118" cy="66" r="4" fill="#bbb"/><circle cx="160" cy="66" r="4" fill="#bbb"/><path d="M80 74 q-6-24 6-36 l6 0 q-10 14-4 36z" fill="#c4161c"/><path d="M20 74 q14-22 46-14 l8 14z" fill="#f4f8ff"/></svg>
      <h2>Väike sahk</h2><div class="sub">Kõnniteed</div>
-     <ul><li>Punane kompaktlaadur, saha laius 1,7 m</li><li>Kiirus kuni 19 km/h, keerab kohapeal</li><li>Ülesanne: puhasta mõlemad kõnniteed</li></ul>
+     <ul><li>Punane kompaktlaadur, saha laius 1,7 m</li><li>Kiirus kuni 19 km/h, keerab kohapeal</li><li>Ülesanne: kaks kõnniteed, 56 m</li></ul>
      <span class="go">Alusta</span>
     </button>
     <button class="mode" id="pickBig" type="button">
      <svg viewBox="0 0 200 84" aria-hidden="true"><rect x="0" y="74" width="200" height="10" fill="#dfe9f7"/><rect x="96" y="40" width="92" height="20" rx="4" fill="#1a4fa3"/><rect x="112" y="8" width="48" height="36" rx="3" fill="#20304a" stroke="#1a4fa3" stroke-width="3"/><rect x="128" y="1" width="14" height="7" rx="2" fill="#ff8a2a"/><circle cx="128" cy="62" r="17" fill="#111"/><circle cx="128" cy="62" r="8" fill="#1a4fa3"/><circle cx="178" cy="66" r="11" fill="#111"/><path d="M40 74 q-8-32 8-50 l8 0 q-14 20-6 50z" fill="#1a4fa3"/><rect x="54" y="52" width="44" height="6" fill="#333"/><path d="M0 74 q12-34 44-26 l6 26z" fill="#f4f8ff"/></svg>
      <h2>Suur sahk</h2><div class="sub">Sõidutee</div>
-     <ul><li>Saha laius 3,2 m</li><li>Kiirus kuni 33 km/h, raske ja jõuline</li><li>Ülesanne: puhasta sõidutee</li></ul>
+     <ul><li>Saha laius 3,2 m</li><li>Kiirus kuni 33 km/h, raske ja jõuline</li><li>Ülesanne: sõidutee, 56 m</li></ul>
      <span class="go">Alusta</span>
     </button>
    </div>
@@ -220,7 +227,7 @@ input#name{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border
 </div>
 
 <div id="hud" class="hide">
- <div id="top"><div id="time" class="num">0:00.0</div><div id="task"></div><div class="pbar"><i id="bar"></i><b id="goal"></b></div><div id="pct">Puhas 0%</div><div id="learn">Tarkusehelbed 0/10</div></div>
+ <div id="top"><div id="time" class="num">0:00.0</div><div id="best"></div><div id="delta"></div><div id="task"></div><div class="pbar"><i id="bar"></i><b id="goal"></b></div><div id="pct">Puhas 0%</div><div id="learn">Tarkusehelbed 0/10</div></div>
  <div id="map"><canvas id="mini" width="170" height="336"></canvas><div><span>Rüütli ↑</span><span>Emajõgi →</span></div></div>
  <div id="gauges">
   <div id="spd" class="num">0<small>km/h</small></div>
@@ -249,7 +256,7 @@ input#name{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border
 
 <div id="finish" class="dlg hide"><div class="card">
  <h2 id="fTitle">Tänav on puhas!</h2>
- <div class="big num" id="fTime">0:00.0</div>
+ <div class="big num" id="fTime">0:00.0</div><div id="fMedal"></div>
  <p id="fSub"></p><p id="fLearn" style="color:#bfe3ff;font-weight:700"></p>
  <form id="fForm"><label class="f" for="name">Sinu nimi edetabelisse</label><input id="name" maxlength="24" autocomplete="nickname" placeholder="Nt Lumekuningas">
  <div class="row"><button class="btn pri" type="submit" id="fSave">Salvesta aeg</button><button class="btn" type="button" id="fAgain">Proovi uuesti</button><button class="btn" type="button" id="fMenu">Menüüsse</button></div></form>
@@ -334,10 +341,11 @@ function groundAt(x,z){const fx=(x-X0)/CS-.5,fz=(z-Z0)/CS-.5;let i=Math.floor(fx
  return (s(i,j)*(1-ax)+s(i+1,j)*ax)*(1-az)+(s(i,j+1)*(1-ax)+s(i+1,j+1)*ax)*az;}
 function solid(x,z){const k=idx(x,z);if(k<0||!Z[k])return true;if(inRink(x,z,.15))return true;for(const o of obstacles){if((x-o.x)**2+(z-o.z)**2<o.r*o.r)return true}return false}
 
-const MODES={sidewalk:{zone:3,goal:0.92,spec:'small',name:'Kõnniteed',task:'Lükka mõlemad kõnniteed puhtaks · lumi tänavaäärsele ribale'},
-             road:{zone:1,goal:0.92,spec:'big',name:'Sõidutee',task:'Lükka sõidutee puhtaks · lumi äärekivi taha'}};
-const TGT={};for(const m in MODES){const a=[];for(let k=0;k<N;k++)if(Z[k]===MODES[m].zone&&Z0+(Math.floor(k/NX)+.5)*CS>0)a.push(k);TGT[m]=Int32Array.from(a)}
-const CLEAN=0.04;
+const ZEND=56;let endSign=null;
+const MODES={sidewalk:{zone:3,goal:0.92,spec:'small',name:'Kõnniteed',task:'Puhasta märgitud kõnniteed kuni sildini · lumi ribale',medals:[75,100,130]},
+             road:{zone:1,goal:0.92,spec:'big',name:'Sõidutee',task:'Puhasta märgitud sõidutee kuni sildini · lumi äärekivi taha',medals:[70,90,120]}};
+const TGT={};for(const m in MODES){const a=[];for(let k=0;k<N;k++){const zz=Z0+(Math.floor(k/NX)+.5)*CS;if(Z[k]===MODES[m].zone&&zz>0&&zz<ZEND)a.push(k)};TGT[m]=Int32Array.from(a)}
+const CLEAN=0.04;const TF=new Uint8Array(N);function setTF(m){TF.fill(0);for(const k of TGT[m])TF[k]=1}
 
 function resetSnow(){const R=rng(2026);
  for(let k=0;k<N;k++){if(!Z[k]){H[k]=0;continue}
@@ -385,10 +393,11 @@ function groundTexture(){
 /* ---------------- snow mesh (chunked heightfield) ---------------- */
 const CH=32,chunks=[];
 const snowMat=new THREE.MeshStandardMaterial({map:groundTexture(),roughness:.5,metalness:0});
-snowMat.onBeforeCompile=s=>{
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aDepth;attribute vec2 aAux;varying float vDepth;varying vec2 vAux;varying vec3 vWP;')
+const snowU={uMark:{value:0},uTime:{value:0}};
+snowMat.onBeforeCompile=s=>{Object.assign(s.uniforms,snowU);
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aDepth;attribute vec3 aAux;varying float vDepth;varying vec3 vAux;varying vec3 vWP;')
   .replace('#include <begin_vertex>','#include <begin_vertex>\nvDepth=aDepth;vAux=aAux;vWP=(modelMatrix*vec4(position,1.)).xyz;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vDepth;varying vec2 vAux;varying vec3 vWP;float hsh(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}\nfloat h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}\nfloat fbm(vec2 p){return vn(p)*.55+vn(p*2.13+7.1)*.28+vn(p*4.7+3.3)*.17;}')
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vDepth;varying vec3 vAux;varying vec3 vWP;uniform float uMark;uniform float uTime;float hsh(vec3 p){return fract(sin(dot(p,vec3(12.9898,78.233,37.719)))*43758.5453);}\nfloat h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}\nfloat vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}\nfloat fbm(vec2 p){return vn(p)*.55+vn(p*2.13+7.1)*.28+vn(p*4.7+3.3)*.17;}')
   .replace('#include <map_fragment>',`#include <map_fragment>
    float cov=smoothstep(0.002,0.05,vDepth);
    float pk=clamp(vAux.x,0.,1.),cav=vAux.y;
@@ -408,11 +417,15 @@ snowMat.onBeforeCompile=s=>{
   .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(.28,mix(.9,.62,clamp(vAux.x,0.,1.)),cov);')
   .replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>
    float sp=hsh(floor(vWP*60.)+floor(cameraPosition*2.5));
-   totalEmissiveRadiance+=vec3(.85,.92,1.)*step(.9965,sp)*cov*.9*(1.-clamp(vAux.x,0.,1.)*.8);`);
+   totalEmissiveRadiance+=vec3(.85,.92,1.)*step(.9965,sp)*cov*.9*(1.-clamp(vAux.x,0.,1.)*.8);
+   {float tg=vAux.z;float edge=smoothstep(.12,.5,tg)*(1.-smoothstep(.5,.88,tg));
+    float dirty=smoothstep(.03,.07,vDepth);
+    float pulse=.75+.25*sin(uTime*3.);
+    totalEmissiveRadiance+=uMark*(vec3(1.,.42,.08)*edge*1.6*pulse+vec3(.55,.75,1.)*step(.5,tg)*dirty*.10+vec3(1.,.55,.15)*step(.5,tg)*(1.-dirty)*.05);}`);
 };
 for(let cj=0;cj<NZ;cj+=CH)for(let ci=0;ci<NX;ci+=CH){
  const i1=Math.min(NX-1,ci+CH),j1=Math.min(NZ-1,cj+CH),nx=i1-ci+1,nz=j1-cj+1;
- const pos=new Float32Array(nx*nz*3),uv=new Float32Array(nx*nz*2),nor=new Float32Array(nx*nz*3),dep=new Float32Array(nx*nz),aux=new Float32Array(nx*nz*2);
+ const pos=new Float32Array(nx*nz*3),uv=new Float32Array(nx*nz*2),nor=new Float32Array(nx*nz*3),dep=new Float32Array(nx*nz),aux=new Float32Array(nx*nz*3);
  for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const v=j*nx+i;pos[v*3]=X0+(ci+i+.5)*CS;pos[v*3+2]=Z0+(cj+j+.5)*CS;uv[v*2]=(ci+i+.5)/NX;uv[v*2+1]=(cj+j+.5)/NZ;nor[v*3+1]=1}
  const ind=[];const live=k=>Z[k]||REF[k]>=0;
  for(let j=0;j<nz-1;j++)for(let i=0;i<nx-1;i++){const a=j*nx+i,b=a+1,c=a+nx,d=c+1;const ka=(cj+j)*NX+ci+i;
@@ -422,7 +435,7 @@ for(let cj=0;cj<NZ;cj+=CH)for(let ci=0;ci<NX;ci+=CH){
  geo.setAttribute('position',new THREE.BufferAttribute(pos,3).setUsage(THREE.DynamicDrawUsage));
  geo.setAttribute('normal',new THREE.BufferAttribute(nor,3).setUsage(THREE.DynamicDrawUsage));
  geo.setAttribute('aDepth',new THREE.BufferAttribute(dep,1).setUsage(THREE.DynamicDrawUsage));
- geo.setAttribute('aAux',new THREE.BufferAttribute(aux,2).setUsage(THREE.DynamicDrawUsage));
+ geo.setAttribute('aAux',new THREE.BufferAttribute(aux,3).setUsage(THREE.DynamicDrawUsage));
  geo.setAttribute('uv',new THREE.BufferAttribute(uv,2));geo.setIndex(ind);
  geo.boundingBox=new THREE.Box3(new THREE.Vector3(X0+ci*CS,-3,Z0+cj*CS),new THREE.Vector3(X0+(i1+1)*CS,8,Z0+(j1+1)*CS));
  geo.boundingSphere=geo.boundingBox.getBoundingSphere(new THREE.Sphere());
@@ -436,7 +449,7 @@ function updChunk(c){const{ci,cj,nx,nz,pos,nor,dep,aux,geo}=c;let v=0;
   pos[v*3+1]=hgt(k);dep[v]=Z[k]?H[k]:(REF[k]>=0?H[REF[k]]:0);
   const l=gi>0?k-1:k,r=gi<NX-1?k+1:k,d=gj>0?k-NX:k,u=gj<NZ-1?k+NX:k;
   const hc=pos[v*3+1],hl=hgt(l),hr=hgt(r),hd=hgt(d),hu=hgt(u);let x=hl-hr,y=2*CS,z=hd-hu;const L=1/Math.hypot(x,y,z);nor[v*3]=x*L;nor[v*3+1]=y*L;nor[v*3+2]=z*L;
-  const kk=Z[k]?k:REF[k];aux[v*2]=kk>=0?D[kk]:0;aux[v*2+1]=Math.max(-1,Math.min(1,((hl+hr+hd+hu)*.25-hc)*7))}}
+  const kk=Z[k]?k:REF[k];aux[v*3]=kk>=0?D[kk]:0;aux[v*3+1]=Math.max(-1,Math.min(1,((hl+hr+hd+hu)*.25-hc)*7));aux[v*3+2]=Z[k]?TF[k]:0}}
  geo.attributes.position.needsUpdate=geo.attributes.normal.needsUpdate=geo.attributes.aDepth.needsUpdate=geo.attributes.aAux.needsUpdate=true;c.dirty=false}
 function markRect(i0,j0,i1,j1){const a=Math.max(0,Math.floor((i0-1)/CH)),b=Math.min(CPR-1,Math.floor((i1+1)/CH)),c0=Math.max(0,Math.floor((j0-1)/CH)),c1=Math.floor(Math.min(NZ-1,j1+1)/CH);
  for(let cz=c0;cz<=c1;cz++)for(let cx=a;cx<=b;cx++){const c=chunkAt.get(cz*CPR+cx);if(c)c.dirty=true}
@@ -633,6 +646,17 @@ for(const [x,z] of [[-15,-7],[12,-5],[36,-4.5],[55,-5],[-8,-41],[16,-37],[40,-32
  lamps.length--;const p=new THREE.Vector3();g.children[g.children.length-1].children[4].getWorldPosition(p);lamps.push(p);
  obstacles.push({x,z,r:.35});}
 
+/* end-of-section banner across Rüütli */
+{const c=document.createElement('canvas');c.width=1024;c.height=96;const q=c.getContext('2d');
+ for(let x=-96;x<1024;x+=48){q.fillStyle='#ff6b1a';q.beginPath();q.moveTo(x,0);q.lineTo(x+24,0);q.lineTo(x+120,96);q.lineTo(x+96,96);q.fill()}
+ q.fillStyle='rgba(10,16,28,.92)';q.fillRect(150,10,724,76);q.fillStyle='#fff';q.font='800 50px "Sofia Sans Condensed",Arial,sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('PUHASTA KUNI SIIA',512,50);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ const g=new THREE.Group();g.position.set(0,0,ZEND);
+ const m=new THREE.Mesh(new THREE.PlaneGeometry(9,.85),new THREE.MeshStandardMaterial({map:t,emissiveMap:t,emissive:'#ffffff',emissiveIntensity:.55,side:THREE.DoubleSide,roughness:.7}));m.position.y=4.6;m.rotation.y=Math.PI;g.add(m);
+ const cab=new THREE.MeshStandardMaterial({color:'#222',roughness:.6});
+ for(const sx of[-1,1]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,3.6,6),cab);w.rotation.z=Math.PI/2;w.position.set(sx*6.3,4.95,0);g.add(w);
+  const w2=w.clone();w2.position.y=4.25;g.add(w2)}
+ scene.add(g);endSign=g;}
 /* christmas tree */
 let treeBulbs=null;
 const bulbsGeo=new THREE.SphereGeometry(.075,8,6);
@@ -1115,19 +1139,28 @@ function updAudio(){if(!AC)return;const t=AC.currentTime,play=state==='play';con
  scrG.gain.setTargetAtTime(play?Math.min(.5,P.rate*1.4)+(P.lift<.02&&Math.abs(P.v)>.3?.05:0):0,t,.08);}
 
 /* ---------------- game state ---------------- */
-let state='menu',tGame=0,pct=0,snowT=0,progT=0,mapT=0,started=false;
+let state='menu',tGame=0,pct=0,snowT=0,progT=0,mapT=0,started=false,cdT=0,cdLast=4,splitK=0,splits=[];
+const SPK='lumiTartus.splits.v2',SPLITS=[.2,.4,.6,.8];
+function bestSplits(m){const a=store.get(SPK,{});return a&&a[m]&&Array.isArray(a[m].s)?a[m]:null}
+function medalOf(m,t){const M=MODES[m].medals;return t<=M[0]?0:t<=M[1]?1:t<=M[2]?2:-1}
+const MEDN=['Kuld','Hõbe','Pronks'],MEDC=['linear-gradient(#ffe27a,#d9a514)','linear-gradient(#f2f5f8,#a9b3bd)','linear-gradient(#f0b27a,#a86a32)'];
+function showBest(){const b=localRows(P.mode)[0],M=MODES[P.mode].medals;$('#best').textContent=(b?'Sinu rekord '+fmt(b.t)+' · ':'')+'kuld '+fmt(M[0]);$('#delta').className=''}
+function beep(f,d=.12,v=.18){try{if(!AC||muted)return;const o=AC.createOscillator(),g=AC.createGain();o.type='square';o.frequency.value=f;g.gain.setValueAtTime(v,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g);g.connect(AC.out);o.start();o.stop(AC.currentTime+d)}catch(e){}}
+function checkSplit(){while(splitK<SPLITS.length&&pct>=SPLITS[splitK]*MODES[P.mode].goal){splits.push(tGame);const b=bestSplits(P.mode);
+  if(b&&typeof b.s[splitK]==='number'){const d=tGame-b.s[splitK],e=$('#delta');e.textContent=(d>0?'+':'−')+Math.abs(d).toFixed(1)+' s';e.className='show '+(d>0?'up':'dn');clearTimeout(checkSplit.h);checkSplit.h=setTimeout(()=>e.className='',2600);beep(d>0?330:880,.15)}
+  splitK++}}
 function toast(t,d=1.6){const e=$('#toast');e.textContent=t;e.style.opacity=1;clearTimeout(toast.h);toast.h=setTimeout(()=>e.style.opacity=0,d*1000)}
 function startGame(mode){audioInit();if(AC&&AC.state==='suspended')AC.resume();
  P.mode=mode;P.S=SPECS[MODES[mode].spec];for(const k in tractors)tractors[k].visible=false;P.T=tractors[MODES[mode].spec];P.T.visible=true;
  Object.assign(P,{x:mode==='road'?0:-6.5,z:-6,yaw:0,v:0,steer:0,angle:.45,lift:0,load:0,rate:0});
  if(mode==='sidewalk')Object.assign(P,{x:-6.5,z:-4});
- resetSnow();flushChunks(0);tGame=0;pct=0;started=false;
+ setTF(mode);resetSnow();flushChunks(0);tGame=0;pct=0;started=false;splitK=0;splits=[];snowU.uMark.value=1;showBest();
  $('#menu').classList.add('hide');$('#finish').classList.add('hide');$('#pause').classList.add('hide');$('#hud').classList.remove('hide');
  $('#task').textContent=MODES[mode].task;$('#goal').style.left=MODES[mode].goal*100+'%';$('#help').style.opacity=1;setTimeout(()=>$('#help').style.opacity=0,14000);
  got.clear();right=0;for(const L of LEARN){L.g.visible=true;L.g.position.y=groundAt(L.x,L.z)}learnG.visible=true;learnHud();$('#quiz').classList.add('hide');
- document.body.classList.add('playing');state='play';placeTractor(0);updCamera(0,true);renderer.domElement.focus();toast('Mine!',1.2);}
+ document.body.classList.add('playing');state='count';cdT=3.0;cdLast=4;placeTractor(0);drawMap();updCamera(0,true);renderer.domElement.focus();}
 function pause(on){if(on&&state==='play'){state='pause';$('#pause').classList.remove('hide');$('#resume').focus()}else if(!on&&state==='pause'){state='play';$('#pause').classList.add('hide');renderer.domElement.focus()}}
-function toMenu(){state='menu';document.body.classList.remove('playing');learnG.visible=false;$('#quiz').classList.add('hide');bookCount();for(const k in tractors)tractors[k].visible=false;$('#hud').classList.add('hide');$('#pause').classList.add('hide');$('#finish').classList.add('hide');$('#menu').classList.remove('hide');resetSnow();renderBoards()}
+function toMenu(){state='menu';snowU.uMark.value=0;document.body.classList.remove('playing');learnG.visible=false;$('#quiz').classList.add('hide');bookCount();for(const k in tractors)tractors[k].visible=false;$('#hud').classList.add('hide');$('#pause').classList.add('hide');$('#finish').classList.add('hide');$('#menu').classList.remove('hide');resetSnow();renderBoards()}
 $('#pickSmall').onclick=()=>startGame('sidewalk');$('#pickBig').onclick=()=>startGame('road');
 $('#resume').onclick=()=>pause(false);$('#restart').onclick=()=>startGame(P.mode);$('#tomenu').onclick=toMenu;
 $('#bCam').onclick=()=>{cycleCam();renderer.domElement.focus()};$('#bMute').onclick=()=>{toggleMute();renderer.domElement.focus()};$('#bPause').onclick=()=>pause(true);
@@ -1135,8 +1168,13 @@ $('#fAgain').onclick=()=>startGame(P.mode);$('#fMenu').onclick=toMenu;
 
 function progress(){const T=TGT[P.mode];let c=0;for(let q=0;q<T.length;q++)if(H[T[q]]<CLEAN)c++;return c/T.length}
 function finish(){state='done';const t=tGame;lastRun={mode:P.mode,t,saved:false};
+ {const all=store.get(SPK,{})||{};const b=all[P.mode];if(!b||!(b.t<=t)){splits.length=Math.min(splits.length,SPLITS.length);all[P.mode]={t,s:splits.slice()};store.set(SPK,all)}
+  const md=medalOf(P.mode,t),M=MODES[P.mode].medals,el=$('#fMedal');el.replaceChildren();
+  if(md>=0){const i=document.createElement('i');i.style.background=MEDC[md];i.textContent=MEDN[md].toUpperCase();el.append(i);const sp=document.createElement('span');sp.textContent=MEDN[md]+'medal!'+(md>0?` Järgmise medali jaoks on vaja ${fmt(M[md-1])}.`:' Parim võimalik!');el.append(sp)}
+  else{const sp=document.createElement('span');sp.textContent=`Pronksmedali jaoks on vaja ${fmt(M[2])}. Proovi uuesti!`;el.append(sp)}
+  beep(md===0?1320:md>0?990:440,.35,.2)}
  $('#fTitle').textContent=P.mode==='road'?'Sõidutee on puhas!':'Kõnniteed on puhtad!';$('#fTime').textContent=fmt(t);
- const best=localRows(P.mode)[0];$('#fSub').textContent=best&&best.t<t?`Sinu parim siin brauseris on ${fmt(best.t)}.`:'Uus isiklik rekord selles brauseris!';
+ const best=localRows(P.mode)[0];$('#fSub').textContent=best&&best.t<t?`Sinu rekord on ${fmt(best.t)}. Vahe +${(t-best.t).toFixed(1)} s.`:best?`Uus isiklik rekord! ${(best.t-t).toFixed(1)} s kiirem kui enne.`:'Esimene aeg kirjas! Nüüd proovi seda ületada.';
  $('#fLearn').textContent=`Leidsid ${got.size}/${LEARN.length} tarkusehelvest ja vastasid õigesti ${right} küsimusele.`+(right?` See võttis ajast maha ${right*5} sekundit.`:'');
  $('#name').value=getName();$('#fSave').disabled=false;$('#fSave').textContent='Salvesta aeg';$('#fbH').textContent='Edetabel · '+MODES[P.mode].name;
  $('#finish').classList.remove('hide');setTimeout(()=>$('#name').focus(),50);renderBoards();}
@@ -1177,7 +1215,7 @@ function simulate(dt){const S=P.S;
 const mini=$('#mini'),mg=mini.getContext('2d'),mimg=mg.createImageData(170,336);
 function drawMap(){const d=mimg.data,zn=MODES[P.mode].zone;
  for(let py=0;py<336;py++)for(let px=0;px<170;px++){const i=clamp(px*2+1,0,NX-1),j=clamp(Math.floor((122-py*.5-.25-Z0)/CS),0,NZ-1),k=j*NX+i,o=(py*170+px)*4;
-  let r,g,b;if(!Z[k]){r=22;g=27;b=38}else{const h=H[k],tg=Z[k]===zn&&Z0+(j+.5)*CS>0;
+  let r,g,b;if(!Z[k]){r=22;g=27;b=38}else{const h=H[k],tg=TF[k]===1;
    if(tg){if(h<CLEAN){r=255;g=120;b=40}else{const s=clamp(h*4,0,1);r=200+s*50;g=215+s*35;b=235+s*20}}
    else{const s=clamp(h*2.5,0,1);r=60+s*120;g=70+s*125;b=95+s*125}}
   d[o]=r;d[o+1]=g;d[o+2]=b;d[o+3]=255}
@@ -1186,14 +1224,14 @@ function drawMap(){const d=mimg.data,zn=MODES[P.mode].zone;
  const px=(P.x-X0)*2,py=(122-P.z)*2;mg.save();mg.translate(px,py);mg.rotate(P.yaw);mg.scale(1.4,1.4);mg.fillStyle='#000';mg.beginPath();mg.moveTo(0,-6);mg.lineTo(5,5);mg.lineTo(-5,5);mg.closePath();mg.fill();mg.fillStyle='#7fd0ff';mg.beginPath();mg.moveTo(0,-4.5);mg.lineTo(3.5,3.5);mg.lineTo(-3.5,3.5);mg.closePath();mg.fill();mg.restore();}
 
 /* ---------------- leaderboard ---------------- */
-const LK='lumiTartus.scores.v1',NK='lumiTartus.name';let lastRun=null;
+const LK='lumiTartus.scores.v2',NK='lumiTartus.name';let lastRun=null;
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 function getName(){return store.get(NK,'')||''}
 function localRows(m){const a=(store.get(LK,{})[m]||[]).filter(r=>typeof r.t==='number');return a.sort((a,b)=>a.t-b.t)}
 let DB=null,UID=null,shared=[],sharedState='wait',canShare=true;
 const ui={menu:{m:'sidewalk',s:'local'},fin:{s:'local'}};
 function rowsFor(m,s){if(s==='local')return localRows(m).map(r=>({name:r.name,t:r.t,d:r.d,me:lastRun&&lastRun.saved&&lastRun.mode===m&&r.t===lastRun.t}));
- return shared.map(r=>{const t=r[m];return(typeof t==='number'&&isFinite(t)&&t>5&&t<36000)?{name:typeof r.name==='string'&&r.name.trim()?r.name.slice(0,24):'Anonüümne',t,d:r[m+'At'],me:r.id===UID}:null}).filter(Boolean).sort((a,b)=>a.t-b.t);}
+ return shared.map(r=>{const t=r[m+'2'];return(typeof t==='number'&&isFinite(t)&&t>5&&t<36000)?{name:typeof r.name==='string'&&r.name.trim()?r.name.slice(0,24):'Anonüümne',t,d:r[m+'2At'],me:r.id===UID}:null}).filter(Boolean).sort((a,b)=>a.t-b.t);}
 function drawBoard(root,m,s){const ol=root.querySelector('ol'),note=root.querySelector('.note');ol.replaceChildren();
  root.querySelectorAll('[data-s]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
  const rows=rowsFor(m,s).slice(0,10);
@@ -1210,9 +1248,9 @@ $('#fForm').addEventListener('submit',async e=>{e.preventDefault();if(!lastRun||
  const name=($('#name').value||'').trim().slice(0,24)||'Anonüümne';store.set(NK,name);
  const all=store.get(LK,{});(all[lastRun.mode]=all[lastRun.mode]||[]).push({name,t:Math.round(lastRun.t*10)/10,d:new Date().toISOString()});all[lastRun.mode].sort((a,b)=>a.t-b.t);all[lastRun.mode]=all[lastRun.mode].slice(0,50);store.set(LK,all);
  lastRun.t=Math.round(lastRun.t*10)/10;lastRun.saved=true;$('#fSave').disabled=true;$('#fSave').textContent='Salvestatud';
- if(DB&&UID&&canShare){const mine=shared.find(r=>r.id===UID);const doc={name,sidewalk:null,road:null,sidewalkAt:null,roadAt:null};
-  if(mine){for(const k of['sidewalk','road']){if(typeof mine[k]==='number'){doc[k]=mine[k];doc[k+'At']=typeof mine[k+'At']==='string'?mine[k+'At']:null}}}
-  if(doc[lastRun.mode]==null||lastRun.t<doc[lastRun.mode]){doc[lastRun.mode]=lastRun.t;doc[lastRun.mode+'At']=new Date().toISOString()}
+ if(DB&&UID&&canShare){const mine=shared.find(r=>r.id===UID);const doc={name,sidewalk2:null,road2:null,sidewalk2At:null,road2At:null};
+  if(mine){for(const k of['sidewalk2','road2']){if(typeof mine[k]==='number'){doc[k]=mine[k];doc[k+'At']=typeof mine[k+'At']==='string'?mine[k+'At']:null}}}
+  {const fk=lastRun.mode+'2';if(doc[fk]==null||lastRun.t<doc[fk]){doc[fk]=lastRun.t;doc[fk+'At']=new Date().toISOString()}}
   try{await DB.doc('scores/'+UID).set(doc);ui.fin.s='shared'}catch(err){canShare=false}}
  renderBoards();});
 async function connectShared(){let c=null;for(let k=0;k<20&&!(c=window.claude)?.use;k++)await new Promise(r=>setTimeout(r,250));
@@ -1247,23 +1285,23 @@ const LEARN=[
   {f:'Emajõgi voolab läbi Tartu. Ta saab alguse Võrtsjärvest ja on umbes 100 km pikk.',q:'Kust saab Emajõgi alguse?',a:['Võrtsjärvest','Läänemerest','Peipsi järvest']},
   {f:'Emajõgi voolab Võrtsjärvest Peipsi järve ja on umbes 100 km pikk. Üle jõe viib Kaarsild, mis ehitati 1959. aastal.',q:'Kuhu Emajõgi suubub?',a:['Peipsi järve','Võrtsjärve','Pärnu lahte']},
   {f:'Kaarsild valmis 1959. aastal. Enne seisis samas kohas Kivisild, mis hävis Teises maailmasõjas. Tänapäeval on Kaarsilla kaare otsas käimine tudengite julgustükk, kuid see on ohtlik.',q:'Mis sild seisis enne Kaarsilla kohal?',a:['Kivisild','Puusild','Ripsild','Raudteesild']}]},
- {id:'helves',x:-4.25,z:15,t:'Lumehelbe saladus',lv:[
+ {id:'helves',x:-4.25,z:9,t:'Lumehelbe saladus',lv:[
   {f:'Igal lumehelbel on kuus haru. Ükski helves ei ole täpselt teise moodi.',q:'Mitu haru on lumehelbel?',a:['6','4','8']},
   {f:'Jääkristallis paiknevad veemolekulid kuusnurkse mustrina. Seepärast kasvab helves kuues suunas ja sellel on kuus haru.',q:'Miks on lumehelbel kuus haru?',a:['Veemolekulid moodustavad kuusnurkse mustri','Tuul murrab helbe kuueks','Pilv on kuusnurkne']},
   {f:'Helbe kuju sõltub temperatuurist ja õhuniiskusest. Suured tähekujulised harudega helbed (dendriidid) kasvavad kõige paremini umbes −15 °C juures, kui õhus on palju veeauru.',q:'Mis temperatuuril kasvavad kõige paremini suured tähekujulised helbed?',a:['Umbes −15 °C','Täpselt 0 °C','Umbes −40 °C','Umbes +2 °C']}]},
- {id:'sahk',x:4.25,z:38,t:'Miks sahk on viltu?',lv:[
+ {id:'sahk',x:4.25,z:22,t:'Miks sahk on viltu?',lv:[
   {f:'Kui sahk on nurga all, libiseb lumi saha küljele. Nii ei kuhju kogu lumi saha ette.',q:'Miks keeratakse sahk nurga alla?',a:['Et lumi libiseks küljele','Et traktor sõidaks kiiremini','Et sahk ei külmuks']},
   {f:'Otse oleva saha ette kuhjub lumi järjest kõrgemaks ja masin peab üha rohkem jõudu kasutama. Nurga all olev sahk juhib lume küljele vaaluks.',q:'Mis juhtub, kui lükata pikalt otse oleva sahaga?',a:['Lumi kuhjub ette ja masin jääb raskeks','Lumi kaob ära','Sahk tõuseb ise üles']},
   {f:'Saha tera surub lund jõuga, mis on risti tera pinnaga. Kui tera on nurga all, on sellel jõul külgsuunaline osa (komponent) ja see lükkab lume küljele. Kumer tera keerab lume ka rulli.',q:'Miks liigub lumi nurga all oleva saha ees küljele?',a:['Tera surve jõul on külgsuunaline komponent','Gravitatsioon tõmbab lund küljele','Hõõrdumine kaob täielikult','Mootori soojus sulatab lume']}]},
- {id:'vaikus',x:-4.25,z:62,t:'Vaikne lumi',lv:[
+ {id:'vaikus',x:-4.25,z:34,t:'Vaikne lumi',lv:[
   {f:'Värske kohev lumi on peamiselt õhk. Selline lumi neelab heli, seepärast on lumesaju ajal vaikne.',q:'Miks on lumesajus vaiksem?',a:['Kohev lumi neelab heli','Külm peatab helilained','Kõik inimesed magavad']},
   {f:'Värskelt sadanud kohev lumi on umbes 90 protsenti õhk. Helbede vahel on palju pisikesi tühimikke, mis neelavad heli nagu käsn.',q:'Kui suur osa värskest kohevast lumest on õhk?',a:['Umbes 90%','Umbes 10%','Umbes 50%']},
   {f:'Kuna kohev lumi on enamasti õhk, annab 10 cm värsket lund sulades tavaliselt ainult umbes 1 cm vett. Märg ja vajunud lumi on palju tihedam ja raskem lükata.',q:'Palju vett saab umbes 10 cm värskest kohevast lumest?',a:['Umbes 1 cm','Umbes 10 cm','Umbes 5 cm','Umbes 1 mm']}]},
- {id:'sool',x:4.25,z:86,t:'Sool ja liiv',lv:[
+ {id:'sool',x:4.25,z:44,t:'Sool ja liiv',lv:[
   {f:'Libedale kõnniteele puistatakse liiva või killustikku, et inimesed ei kukuks.',q:'Mida puistatakse kõnniteele, et poleks libe?',a:['Liiva või killustikku','Suhkrut','Vett']},
   {f:'Sool alandab vee külmumistemperatuuri, nii et jää sulab ka veidi alla nulli. Kõva pakasega sool hästi ei mõju, siis aitab liiv.',q:'Miks sool jääd sulatab?',a:['Sool alandab vee külmumistemperatuuri','Sool on soe','Sool imeb jää endasse']},
   {f:'Soolalahus külmub madalamal temperatuuril kui puhas vesi. Praktikas mõjub tavaline teesool (NaCl) hästi kuni umbes −10 °C. Külmemaga kasutatakse muid kemikaale või liiva.',q:'Alla millise temperatuuri on tavaline teesool juba vähe tõhus?',a:['Umbes −10 °C','0 °C','+5 °C','Umbes −50 °C']}]},
- {id:'ohutus',x:-4.25,z:108,t:'Ohutus talvel',lv:[
+ {id:'ohutus',x:-4.25,z:52,t:'Ohutus talvel',lv:[
   {f:'Oranž vilkur tähendab, et masin töötab. Hoia lumesahast eemale ja ära mängi tee ääres lumevallides.',q:'Mida teha, kui näed lumesahka töötamas?',a:['Hoian eemale ja ootan','Jooksen sahale ette','Peidan end lumevalli sisse']},
   {f:'Talvel on pime vara. Helkur aitab autojuhil sind näha juba kaugelt. Eestis peab pimedas tee ääres liikudes helkurit kandma.',q:'Mida peab pimedas tee ääres kõndides kandma?',a:['Helkurit','Päikeseprille','Kõrvaklappe']},
   {f:'Jääl on rehvide haarduvus väga väike. Pidurdusteekond võib libedal teel olla mitu korda pikem kui kuival asfaldil, seepärast tuleb talvel sõita aeglasemalt ja hoida suuremat pikivahet.',q:'Kuidas muutub auto pidurdusteekond libedal jääl?',a:['Mitu korda pikemaks','Jääb samaks','Muutub poole lühemaks','Muutub veidi lühemaks']}]}];
@@ -1303,6 +1341,7 @@ function bookCount(){$('#bookCount').textContent=`${bookGet().filter(id=>LEARN.s
 function openBook(){const bk=bookGet(),ul=$('#bookList');ul.replaceChildren();for(const L of LEARN){const li=document.createElement('li');const h=document.createElement('h4'),p=document.createElement('p');
  if(bk.includes(L.id)){h.textContent=L.t;p.textContent=L.f}else{li.className='lock';h.textContent='Veel leidmata';p.textContent=L.x>7||L.z<0?'See helves on Raekoja platsil.':'See helves on Rüütli tänaval.'}li.append(h,p);ul.append(li)}
  $('#book').classList.remove('hide');$('#bookClose').focus()}
+for(const [id,m] of [['pickSmall','sidewalk'],['pickBig','road']]){const li=document.createElement('li');li.className='medals';const M=MODES[m].medals;li.textContent=`Medalid: kuld ${fmt(M[0])} · hõbe ${fmt(M[1])} · pronks ${fmt(M[2])}`;$('#'+id+' ul').append(li)}
 document.querySelectorAll('#ages button').forEach((b,k)=>b.onclick=()=>setAge(k));setAge(AGE);
 $('#bookBtn').onclick=openBook;$('#bookClose').onclick=()=>{$('#book').classList.add('hide');$('#bookBtn').focus()};
 bookCount();
@@ -1313,8 +1352,12 @@ function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta()
  if(treeBulbs&&((t*10)|0)%2===0){const B=treeBulbs;for(let k=0;k<B.n;k+=1){const f=.55+.45*Math.max(0,Math.sin(t*2.2+k*1.7));B.c.copy(B.BC[k%B.BC.length]).multiplyScalar(f);B.im.setColorAt(k,B.c)}B.im.instanceColor.needsUpdate=true;}
  flakeMat.uniforms.uTime.value=t;flakeMat.uniforms.uWind.value.set(.6+Math.sin(t*.13)*.5,.25+Math.cos(t*.09)*.3);
  snowT+=dt;if(snowT>2){const add=.00013*snowT;for(let k=0;k<N;k++)if(Z[k]){const h0=H[k];H[k]+=add;D[k]=D[k]*h0/(h0+add)}snowT=0}
+ snowU.uTime.value=t;
+ if(state==='count'){cdT-=dt;placeTractor(dt);updCamera(dt,false);assignLamps(P.x,P.z+8);const n=Math.ceil(cdT);
+  if(n!==cdLast&&n>0){cdLast=n;toast(String(n),.8);beep(660)}
+  if(cdT<=0){state='play';started=true;toast('Mine!',1);beep(1320,.3)}}
  if(state==='play'){simulate(dt);if(started)tGame+=dt;placeTractor(dt);updCamera(dt,false);
-  progT+=dt;if(progT>.25){progT=0;pct=progress();$('#bar').style.width=(pct*100).toFixed(1)+'%';$('#pct').textContent='Puhas '+Math.floor(pct*100)+'% · eesmärk '+Math.round(MODES[P.mode].goal*100)+'%';if(pct>=MODES[P.mode].goal&&started)finish()}
+  progT+=dt;if(progT>.25){progT=0;pct=progress();$('#bar').style.width=(pct*100).toFixed(1)+'%';$('#pct').textContent='Puhas '+Math.floor(pct*100)+'% · eesmärk '+Math.round(MODES[P.mode].goal*100)+'%';checkSplit();if(pct>=MODES[P.mode].goal&&started)finish()}
   $('#time').textContent=fmt(tGame);$('#spd').firstChild.nodeValue=Math.round(Math.abs(P.v)*3.6);
   $('#angg').setAttribute('transform',`translate(55 16) rotate(${(-P.angle*180/Math.PI).toFixed(1)})`);$('#liftb i').style.width=(P.lift/P.S.maxLift*100)+'%';$('#loadb i').style.width=Math.min(100,P.load/(P.S.W*1.2)*100)+'%';
   mapT+=dt;if(mapT>.3){mapT=0;drawMap()}

@@ -9,6 +9,8 @@ Ava `index.html` brauseris (vaja on internetiühendust, sest Three.js laaditakse
 - **Väike sahk:** punane kompaktlaadur, puhastab kõnniteid ja keerab kohapeal
 - **Suur sahk:** sinine traktor, puhastab sõiduteed
 - **Vanuserühmad:** 8–10, 11–14 ja 15+. Tarkusehelveste küsimused on vanusele sobiva raskusega.
+- **Rada:** puhastatav lõik (56 m) on märgitud oranžide helendavate servadega ja sildiga „Puhasta kuni siia”
+- **Võistlus:** stardiloendus, rekord ja vahe ekraanil, kuld-, hõbe- ja pronksmedal
 - **Edetabel:** salvestab kiireimad ajad
 
 ## Juhtimine
