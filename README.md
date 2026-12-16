@@ -22,4 +22,8 @@ Ava `index.html` brauseris (vaja on internetiühendust, sest Three.js laaditakse
 | X | sahk otseks |
 | C | kaamera (ka kabiinivaade) |
 
+## Telefonis
+
+Hoia telefoni külili. Vasaku pöidlaga juhid juhtkangi (üles edasi, alla tagasi, küljele pööra), paremal on saha nupud ja pidur. Täisekraani nupp on menüüs. iPhone'is vali Safaris Jaga → Lisa avakuvale, siis avaneb mäng täisekraanil.
+
 Tehtud Three.js-iga, kogu mäng on ühes HTML-failis.

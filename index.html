@@ -2,7 +2,12 @@
 <html lang="et">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lumi Tartus">
+<meta name="theme-color" content="#0b1220">
 <title>Lumi Tartus</title>
 <meta name="claude:search" content="Lumi Tartus on brauseris mängitav 3D lumelükkamise mäng. Mängija juhib sahaga traktorit pimedal talveõhtul Tartu vanalinna tänaval ja Raekoja platsil, kus pidevalt sajab lund, keerab ja tõstab sahka ning lükkab lund suurtesse hunnikutesse. Teel kogutakse tarkusehelbeid, mis õpetavad Tartu ajalugu, lumeteadust ja talvist ohutust küsimuste kaudu. Valida saab väikse kõnniteesaha ja suure sõiduteesaha vahel ning kiireimad ajad lähevad edetabelisse. Snow plow simulator, winter driving game.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -92,12 +97,43 @@ ol.rows li.me{background:rgba(255,107,26,.14);border-radius:8px}
 #hudbtn{position:absolute;right:14px;bottom:14px;display:flex;gap:6px;pointer-events:auto}
 #hudbtn button{background:var(--panel);border:1px solid var(--line);border-radius:10px;min-width:44px;min-height:44px;padding:0 12px;font-weight:700}
 /* touch */
-#touch{position:fixed;inset:auto 0 0 0;z-index:12;display:none;justify-content:space-between;padding:12px;pointer-events:none}
-#touch .pad{display:grid;grid-template-columns:repeat(3,58px);grid-template-rows:repeat(2,58px);gap:8px;pointer-events:auto}
-#touch button{background:rgba(20,30,50,.7);border:1px solid var(--line);border-radius:12px;font-weight:800;font-size:15px;touch-action:none;user-select:none;-webkit-user-select:none}
-#touch button.on{background:var(--acc);color:#1a0a00}
-body.touch #touch{display:flex}
-body.touch #gauges{bottom:150px}
+html,body{overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+canvas#c{touch-action:none}
+#touch{position:fixed;inset:0;z-index:12;display:none;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.touch.playing #touch{display:block}
+#joyZone{position:absolute;left:0;top:30%;bottom:0;width:45%;pointer-events:auto;touch-action:none}
+#joyBase{position:absolute;width:140px;height:140px;margin:-70px 0 0 -70px;border-radius:50%;background:radial-gradient(circle,rgba(191,227,255,.10) 0 55%,rgba(191,227,255,.18) 56% 100%);border:2px solid rgba(191,227,255,.35);left:calc(env(safe-area-inset-left) + 100px);top:calc(100% - 100px - env(safe-area-inset-bottom));transition:opacity .2s}
+#joyKnob{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px 0 0 -31px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#ffffff,#bfe3ff 45%,#6d9ccc);box-shadow:0 4px 16px rgba(0,0,0,.5)}
+#joyBase span{position:absolute;left:0;right:0;text-align:center;font:700 12px/1 "Sofia Sans",sans-serif;color:rgba(214,229,247,.8);text-shadow:0 1px 4px #000}
+#joyBase .u{top:-18px}#joyBase .d{bottom:-18px}
+#joyZone:not(.act) #joyBase{opacity:.75}
+#tbtn{position:absolute;right:calc(10px + env(safe-area-inset-right));bottom:calc(10px + env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,56px);gap:8px;pointer-events:auto}
+#tbtn button{all:unset;display:grid;place-items:center;text-align:center;background:rgba(18,28,46,.72);border:1.5px solid rgba(190,215,255,.28);border-radius:14px;font:800 13px/1.1 "Sofia Sans",sans-serif;color:#eef2f8;touch-action:none;-webkit-user-select:none;user-select:none}
+#tbtn button b{display:block;font-size:22px;line-height:1}
+#tbtn button.on{background:var(--acc);color:#1a0a00;border-color:var(--acc)}
+#tbtn .br{background:rgba(120,20,24,.72)}
+#rot{position:fixed;inset:0;z-index:60;display:none;place-items:center;text-align:center;background:#0b1220;padding:24px}
+#rot svg{width:96px;height:96px;margin-bottom:14px;animation:rot 2.2s ease-in-out infinite}
+@keyframes rot{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+#rot h2{margin:0 0 6px;font-size:28px}#rot p{margin:0;color:var(--mut)}
+@media (orientation:portrait){body.touch.playing #rot{display:grid}}
+.fsb{display:none}
+body.touch .fsb{display:inline-flex;align-items:center;gap:8px}
+#menuFs{margin:0 0 14px;background:#16223a;border:1px solid var(--line);border-radius:12px;min-height:46px;padding:0 16px;font-weight:700}
+#fsHint{color:var(--mut);font-size:13px;margin:-6px 0 14px}
+body.touch #help,body.touch .keys{display:none}
+.tkeys{color:#c4cfdf;font-size:15px;margin:16px 0 0}
+body.touch #gauges{top:calc(8px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));bottom:auto;transform:scale(.68);transform-origin:0 0}
+body.touch #hudbtn{top:calc(104px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:auto;bottom:auto}
+body.touch #hudbtn button{min-height:40px;min-width:40px;padding:0 10px;font-size:14px}
+body.touch #top{top:6px;width:min(340px,44vw)}
+body.touch #time{font-size:32px}
+body.touch #task{font-size:12px}
+body.touch #pct,body.touch #learn{font-size:12px}
+body.touch #map{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));padding:5px}
+body.touch #map canvas{width:64px}
+body.touch #map div{display:none}
+@media (max-height:520px){#menu h1{font-size:44px;margin-bottom:8px}.lead{font-size:14px;margin-bottom:12px}.dlg{place-items:start center}.quiz h3{font-size:18px;margin:8px 0}.quiz .fact{font-size:15px;padding:8px 10px}.answers button{min-height:40px;font-size:15px;padding:5px 10px}.qr{font-size:15px;margin:6px 0!important}.card h2{font-size:26px}}
 body.touch #hudbtn{bottom:auto;top:120px}
 /* dialogs */
 .dlg{position:fixed;inset:0;z-index:30;display:grid;place-items:center;background:rgba(4,8,16,.6);backdrop-filter:blur(3px);padding:16px;overflow:auto}
@@ -145,6 +181,8 @@ input#name{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border
    <p class="kicker">Raekoja plats ja Rüütli tänav · 16. detsember, kell 18.40</p>
    <h1>Lumi <span>Tartus</span></h1>
    <p class="lead">Õhtu on pime ja lund sajab aina juurde. Vali sahk, keera ja tõsta saha tera nagu päris lumetõrjes, lükka lumi suurtesse hunnikutesse ja tee oma tänavalõik puhtaks enne, kui uus lumi selle jälle katab. Teel leiad helendavaid <b>tarkusehelbeid</b>: igaüks räägib midagi Tartu või lume kohta ja küsib küsimuse. Iga õige vastus võtab ajast 5 sekundit maha.</p>
+   <button type="button" class="fsb" id="menuFs">⛶ Täisekraan ja külili</button>
+   <p class="fsb" id="fsHint" hidden></p>
    <div class="ages" id="ages" role="group" aria-label="Vanuserühm"><span>Vanuserühm</span><button type="button" aria-pressed="true"><b>8–10</b> aastat<small>lihtsad küsimused</small></button><button type="button" aria-pressed="false"><b>11–14</b> aastat<small>keskmised</small></button><button type="button" aria-pressed="false"><b>15+</b> kuni täiskasvanu<small>rasked, 4 vastust</small></button></div>
    <div class="modes">
     <button class="mode" id="pickSmall" type="button">
@@ -161,6 +199,7 @@ input#name{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border
     </button>
    </div>
    <button class="bookbtn" id="bookBtn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#bfe3ff" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2 2M12 2l2 2M12 22l-2-2M12 22l2-2"/></g></svg>Tarkuseraamat<span id="bookCount">0/10</span></button>
+   <p class="fsb tkeys">Vasak pöial: juhtkang sõitmiseks (üles edasi, alla tagasi, küljele pööra). Parem pöial: saha nurk, tõstmine ja pidur.</p>
    <div class="keys">
     <div><kbd>W</kbd><kbd>S</kbd> gaas / pidur, tagurpidi</div>
     <div><kbd>A</kbd><kbd>D</kbd> rool</div>
@@ -191,13 +230,18 @@ input#name{width:100%;font-size:17px;padding:11px 12px;border-radius:10px;border
  </div>
  <div id="help"><kbd>Q</kbd><kbd>E</kbd> saha nurk · <kbd>R</kbd><kbd>F</kbd> tõsta/langeta · <kbd>C</kbd> kaamera · Nurga all sahk heidab lume külje peale</div>
  <div id="toast"></div>
- <div id="hudbtn"><button type="button" id="bCam" aria-label="Kaamera">Kaamera</button><button type="button" id="bMute" aria-label="Heli">Heli</button><button type="button" id="bPause" aria-label="Paus">II</button></div>
+ <div id="hudbtn"><button type="button" id="bCam" aria-label="Kaamera">Kaamera</button><button type="button" id="bMute" aria-label="Heli">Heli</button><button type="button" id="bPause" aria-label="Paus">II</button><button type="button" class="fsb" id="bFs" aria-label="Täisekraan">⛶</button></div>
 </div>
 
 <div id="touch" aria-hidden="true">
- <div class="pad"><button data-k="bl">↶</button><button data-k="up">▲</button><button data-k="br">↷</button><button data-k="left">◀</button><button data-k="down">▼</button><button data-k="right">▶</button></div>
- <div class="pad"><button data-k="bu">Tõsta</button><button data-k="x">Otse</button><button data-k="cam">Kaam</button><button data-k="bd">Lange</button><button data-k="brake">Pidur</button><button data-k="pause">II</button></div>
+ <div id="joyZone"><div id="joyBase"><span class="u">edasi</span><div id="joyKnob"></div><span class="d">tagasi</span></div></div>
+ <div id="tbtn">
+  <button data-k="bl"><span><b>↶</b>sahk</span></button><button data-k="x"><span><b>↕</b>otse</span></button><button data-k="br"><span><b>↷</b>sahk</span></button>
+  <button data-k="bu"><span><b>▲</b>tõsta</span></button><button data-k="cam"><span><b>◉</b>kaamera</span></button><button data-k="bd"><span><b>▼</b>langeta</span></button>
+  <button data-k="brake" class="br" style="grid-column:1/4"><span><b>■</b>pidur</span></button>
+ </div>
 </div>
+<div id="rot" role="alert"><div><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="20" y="6" width="24" height="52" rx="5" fill="none" stroke="#bfe3ff" stroke-width="4"/><circle cx="32" cy="51" r="2.5" fill="#bfe3ff"/></svg><h2>Keera telefon külili</h2><p>Mängi telefoni laiuti hoides.</p></div></div>
 
 <div id="quiz" class="dlg hide" role="dialog" aria-modal="true" aria-labelledby="qT"><div class="card quiz"><p class="qk"><svg viewBox="0 0 24 24" aria-hidden="true"><g stroke="#bfe3ff" stroke-width="2" stroke-linecap="round" fill="none"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M12 2l-2 2M12 2l2 2M12 22l-2-2M12 22l2-2"/></g></svg><span id="qK"></span></p><h2 id="qT"></h2><p class="fact" id="qF"></p><h3 id="qQ"></h3><div id="qA" class="answers"></div><p id="qR" class="qr" aria-live="polite"></p><div class="row"><button class="btn pri hide" id="qNext" type="button">Sõidan edasi</button></div></div></div>
 <div id="book" class="dlg hide" role="dialog" aria-modal="true" aria-labelledby="bT"><div class="card"><h2 id="bT">Tarkuseraamat</h2><p>Siia kogunevad kõik tarkusehelbed, mille oled mängus leidnud.</p><ul id="bookList"></ul><div class="row"><button class="btn pri" id="bookClose" type="button">Sulge</button></div></div></div>
@@ -229,7 +273,8 @@ const fmt=t=>{const m=Math.floor(t/60),s=t-m*60;return m+':'+(s<10?'0':'')+s.toF
 
 /* ---------------- renderer ---------------- */
 const renderer=new THREE.WebGLRenderer({antialias:false,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,1.5));
+const MOBILE=(matchMedia('(pointer:coarse)').matches||navigator.maxTouchPoints>0)&&Math.min(screen.width,screen.height)<700;
+renderer.setPixelRatio(Math.min(devicePixelRatio,MOBILE?1.15:1.5));
 renderer.setSize(innerWidth,innerHeight);
 renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
@@ -257,7 +302,7 @@ const ANISO=renderer.capabilities.getMaxAnisotropy();
 /* lights */
 const hemi=new THREE.HemisphereLight('#6d7f9a','#12151c',0.68);scene.add(hemi);
 const moon=new THREE.DirectionalLight('#b9c9e6',0.5);moon.position.set(-30,60,-20);moon.castShadow=true;
-moon.shadow.mapSize.set(2048,2048);const sc=moon.shadow.camera;sc.left=-32;sc.right=32;sc.top=32;sc.bottom=-32;sc.near=1;sc.far=160;moon.shadow.bias=-0.0006;moon.shadow.normalBias=0.04;
+moon.shadow.mapSize.set(MOBILE?1024:2048,MOBILE?1024:2048);const sc=moon.shadow.camera;sc.left=-32;sc.right=32;sc.top=32;sc.bottom=-32;sc.near=1;sc.far=160;moon.shadow.bias=-0.0006;moon.shadow.normalBias=0.04;
 scene.add(moon);scene.add(moon.target);
 
 /* ---------------- world grid ---------------- */
@@ -1013,11 +1058,30 @@ addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;const k=KM[e
  else if(state==='quiz'){const n={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3}[e.code];if(n!==undefined&&!quizDone){$('#qA').children[n]?.click();e.preventDefault()}else if(quizDone&&(e.code==='Enter'||e.code==='Space'||e.code==='KeyW')){e.preventDefault();closeQuiz()}}});
 addEventListener('keyup',e=>{const k=KM[e.code];if(k)K[k]=false});
 addEventListener('blur',()=>{for(const k in K)K[k]=false});
-if(matchMedia('(pointer:coarse)').matches||'ontouchstart' in window)document.body.classList.add('touch');
-document.querySelectorAll('#touch button').forEach(b=>{const k=b.dataset.k;
- const on=e=>{e.preventDefault();b.classList.add('on');if(k==='cam')cycleCam();else if(k==='x')P.angle=0;else if(k==='pause')pause(true);else K[k]=true;audioInit()};
+const TOUCH=matchMedia('(pointer:coarse)').matches||'ontouchstart' in window||navigator.maxTouchPoints>0&&matchMedia('(hover:none)').matches;
+if(TOUCH)document.body.classList.add('touch');
+const JOY={x:0,y:0,id:null,cx:0,cy:0};
+{const z=$('#joyZone'),base=$('#joyBase'),knob=$('#joyKnob'),R=56;
+ const set=(dx,dy)=>{const l=Math.hypot(dx,dy),m=l>R?R/l:1;dx*=m;dy*=m;knob.style.transform=`translate(${dx}px,${dy}px)`;JOY.x=dx/R;JOY.y=-dy/R};
+ z.addEventListener('pointerdown',e=>{if(JOY.id!==null)return;e.preventDefault();JOY.id=e.pointerId;try{z.setPointerCapture(e.pointerId)}catch(_){}const r=z.getBoundingClientRect();
+  JOY.cx=Math.min(Math.max(e.clientX,r.left+75),r.right-75);JOY.cy=Math.min(Math.max(e.clientY,r.top+75),r.bottom-75);
+  base.style.left=(JOY.cx-r.left)+'px';base.style.top=(JOY.cy-r.top)+'px';z.classList.add('act');set(e.clientX-JOY.cx,e.clientY-JOY.cy);audioInit();if(AC&&AC.state==='suspended')AC.resume()});
+ z.addEventListener('pointermove',e=>{if(e.pointerId!==JOY.id)return;e.preventDefault();set(e.clientX-JOY.cx,e.clientY-JOY.cy)});
+ const end=e=>{if(e.pointerId!==JOY.id)return;JOY.id=null;JOY.x=JOY.y=0;knob.style.transform='';z.classList.remove('act');base.style.left='';base.style.top=''};
+ z.addEventListener('pointerup',end);z.addEventListener('pointercancel',end);}
+document.querySelectorAll('#tbtn button').forEach(b=>{const k=b.dataset.k;
+ const on=e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(_){}b.classList.add('on');if(navigator.vibrate)try{navigator.vibrate(8)}catch(_){}
+  if(k==='cam')cycleCam();else if(k==='x')P.angle=0;else K[k]=true;audioInit()};
  const off=e=>{b.classList.remove('on');if(K[k])K[k]=false};
- b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('pointerleave',off);});
+ b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointercancel',off);b.addEventListener('lostpointercapture',off);b.addEventListener('contextmenu',e=>e.preventDefault())});
+async function goFull(){const d=document.documentElement,rf=d.requestFullscreen||d.webkitRequestFullscreen;let ok=false;
+ try{if(rf&&!document.fullscreenElement&&!document.webkitFullscreenElement){await rf.call(d,{navigationUI:'hide'});ok=true}else if(document.fullscreenElement||document.webkitFullscreenElement)ok=true}catch(e){}
+ try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}
+ if(!ok){const h=$('#fsHint');h.hidden=false;h.textContent=/iP(hone|od|ad)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?'iPhone ei luba veebilehel täisekraani. Vajuta Safaris Jaga → Lisa avakuvale ja ava mäng sealt, siis on see täisekraanil.':'Täisekraan ei avanenud. Ava mäng otse brauseris (mitte manustatud aknas) ja proovi uuesti.';}
+ return ok}
+$('#menuFs').onclick=goFull;$('#bFs').onclick=goFull;
+addEventListener('orientationchange',()=>setTimeout(()=>dispatchEvent(new Event('resize')),250));
+matchMedia('(orientation:portrait)').addEventListener?.('change',e=>{if(e.matches&&TOUCH&&state==='play')pause(true)});
 
 /* camera */
 let camMode=0;const camPos=new THREE.Vector3(),camLook=new THREE.Vector3();let shake=0;
@@ -1061,9 +1125,9 @@ function startGame(mode){audioInit();if(AC&&AC.state==='suspended')AC.resume();
  $('#menu').classList.add('hide');$('#finish').classList.add('hide');$('#pause').classList.add('hide');$('#hud').classList.remove('hide');
  $('#task').textContent=MODES[mode].task;$('#goal').style.left=MODES[mode].goal*100+'%';$('#help').style.opacity=1;setTimeout(()=>$('#help').style.opacity=0,14000);
  got.clear();right=0;for(const L of LEARN){L.g.visible=true;L.g.position.y=groundAt(L.x,L.z)}learnG.visible=true;learnHud();$('#quiz').classList.add('hide');
- state='play';placeTractor(0);updCamera(0,true);renderer.domElement.focus();toast('Mine!',1.2);}
+ document.body.classList.add('playing');state='play';placeTractor(0);updCamera(0,true);renderer.domElement.focus();toast('Mine!',1.2);}
 function pause(on){if(on&&state==='play'){state='pause';$('#pause').classList.remove('hide');$('#resume').focus()}else if(!on&&state==='pause'){state='play';$('#pause').classList.add('hide');renderer.domElement.focus()}}
-function toMenu(){state='menu';learnG.visible=false;$('#quiz').classList.add('hide');bookCount();for(const k in tractors)tractors[k].visible=false;$('#hud').classList.add('hide');$('#pause').classList.add('hide');$('#finish').classList.add('hide');$('#menu').classList.remove('hide');resetSnow();renderBoards()}
+function toMenu(){state='menu';document.body.classList.remove('playing');learnG.visible=false;$('#quiz').classList.add('hide');bookCount();for(const k in tractors)tractors[k].visible=false;$('#hud').classList.add('hide');$('#pause').classList.add('hide');$('#finish').classList.add('hide');$('#menu').classList.remove('hide');resetSnow();renderBoards()}
 $('#pickSmall').onclick=()=>startGame('sidewalk');$('#pickBig').onclick=()=>startGame('road');
 $('#resume').onclick=()=>pause(false);$('#restart').onclick=()=>startGame(P.mode);$('#tomenu').onclick=toMenu;
 $('#bCam').onclick=()=>{cycleCam();renderer.domElement.focus()};$('#bMute').onclick=()=>{toggleMute();renderer.domElement.focus()};$('#bPause').onclick=()=>pause(true);
@@ -1088,12 +1152,13 @@ function placeTractor(dt){const S=P.S,fx=Math.sin(P.yaw),fz=Math.cos(P.yaw),rx=f
  const t=performance.now()/1000;const b=Math.max(0,Math.sin(t*9));u.bl.intensity=b*b*28;u.beac.material.emissiveIntensity=1+b*b*5;}
 
 function simulate(dt){const S=P.S;
- const thr=(K.up?1:0)-(K.down?1:0),st=(K.left?1:0)-(K.right?1:0);
+ const jy=Math.abs(JOY.y)>.2?(JOY.y-Math.sign(JOY.y)*.2)/.8:0,jx=Math.abs(JOY.x)>.12?(JOY.x-Math.sign(JOY.x)*.12)/.88:0;
+ const thr=Math.max(-1,Math.min(1,(K.up?1:0)-(K.down?1:0)+jy)),st=Math.max(-1,Math.min(1,(K.left?1:0)-(K.right?1:0)-jx)),ta=Math.abs(thr);
  if(thr&&!started)started=true;
  const lf=Math.max(.16,1/(1+P.load*S.loadK)),vmax=S.maxV*lf;
  if(K.brake){P.v-=Math.sign(P.v)*Math.min(Math.abs(P.v),S.brake*1.3*dt)}
- else if(thr>0){if(P.v<0)P.v=Math.min(0,P.v+S.brake*dt);else if(P.v<vmax)P.v=Math.min(vmax,P.v+S.acc*lf*dt)}
- else if(thr<0){if(P.v>0)P.v=Math.max(0,P.v-S.brake*dt);else P.v=Math.max(-S.maxV*.42,P.v-S.acc*.8*dt)}
+ else if(thr>0){const vt=vmax*Math.max(.25,ta);if(P.v<0)P.v=Math.min(0,P.v+S.brake*dt);else if(P.v<vt)P.v=Math.min(vt,P.v+S.acc*lf*Math.max(.5,ta)*dt);else P.v=Math.max(vt,P.v-1.8*dt)}
+ else if(thr<0){if(P.v>0)P.v=Math.max(0,P.v-S.brake*ta*dt);else P.v=Math.max(-S.maxV*.42*Math.max(.3,ta),P.v-S.acc*.8*dt)}
  else{const d=1.8*dt;P.v=Math.abs(P.v)<d?0:P.v-Math.sign(P.v)*d}
  if(P.v>vmax)P.v=Math.max(vmax,P.v-5*dt);
  const sMax=S.maxSteer*(1-.4*Math.min(1,Math.abs(P.v)/S.maxV));P.steer+=(st*sMax-P.steer)*Math.min(1,dt*5);
